@@ -5,21 +5,6 @@ local Tracker = {}
 AMT.ObjectiveTracker = Tracker
 
 local hidden = false
-local hooked = false
-
-local function EnsureHook()
-	if hooked or not ObjectiveTrackerFrame then
-		return
-	end
-
-	hooked = true
-
-	hooksecurefunc(ObjectiveTrackerFrame, "Show", function()
-		if hidden then
-			ObjectiveTrackerFrame:Hide()
-		end
-	end)
-end
 
 ---@return { Toggle: fun(self: table, show: boolean?) }?
 local function GetKalielsTracker()
@@ -47,17 +32,11 @@ function Tracker.SetHidden(value)
 		return
 	end
 
-	EnsureHook()
-
 	hidden = value
 
 	if hidden then
 		ObjectiveTrackerFrame:Hide()
-
-		return
 	end
-
-	ObjectiveTrackerFrame:Update()
 end
 
 ---@return boolean
