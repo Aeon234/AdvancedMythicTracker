@@ -3,7 +3,7 @@
 A World of Warcraft addon for Mythic+ players who want a customizable timer, objective tracking, run history, and a streamlined challenge dashboard.
 
 ![World of Warcraft](https://img.shields.io/badge/World%20of%20Warcraft-Addon-blue)
-![Interface](https://img.shields.io/badge/Interface-12.0.1-lightgrey)
+![Interface](https://img.shields.io/badge/Interface-12.1.5%20%7C%2012.1.7-lightgrey)
 ![Lua](https://img.shields.io/badge/Lua-Addon-orange)
 
 ## Features
@@ -19,11 +19,20 @@ A World of Warcraft addon for Mythic+ players who want a customizable timer, obj
 - Profiles for switching timer configurations
 - Localization support
 - Minimap and addon-compartment access
-- Optional integration with ElvUI, Aurora, and EllesmereUI
+- Optional dashboard skinning for ElvUI, WindTools, Aurora, and EllesmereUI
+
+## Compatibility
+
+Retail:
+
+- 12.1.5 (interface `120105`)
+- 12.1.7 (interface `120107`)
+
+Both versions are listed in `AdvancedMythicTracker.toc`, so neither client marks the addon out of date.
 
 ## Dashboard
 
-Open the dashboard with `/amt` or the `AMT_DASHBOARD` key binding.
+Open the Tracker tab in Group Finder, or bind `AMT_DASHBOARD`. `/amt` opens options. The dashboard cannot be opened or closed in combat.
 
 The dashboard includes:
 
