@@ -5,12 +5,14 @@ local Tracker = {}
 AMT.ObjectiveTracker = Tracker
 
 local hidden = false
-local restoreAlpha = 1
 local reapplyQueued = false
 local hooked = false
 
 ---@type table<Frame, boolean>
 local savedMouse = {}
+
+---@type table<Region, number>
+local savedAlpha = {}
 
 ---@return { Toggle: fun(self: table, show: boolean?) }?
 local function GetKalielsTracker()
@@ -57,11 +59,110 @@ local function RestoreFrameMouse(frame)
 	savedMouse[frame] = nil
 end
 
+---GetAlpha can return a secret value in 12.x. Adding 0 raises in that case.
+---@param region Region
+---@return number?
+local function ReadAlpha(region)
+	local ok, alpha = pcall(function()
+		return region:GetAlpha() + 0
+	end)
+
+	if ok and type(alpha) == "number" then
+		return alpha
+	end
+end
+
+---@param alpha number
+---@return boolean
+local function AlphaVisible(alpha)
+	local ok, visible = pcall(function()
+		return alpha > 0
+	end)
+
+	-- A secret alpha still means Blizzard put the region back on screen.
+	if not ok then
+		return true
+	end
+
+	return visible == true
+end
+
+---@param region Region
+local function RememberAlpha(region)
+	if savedAlpha[region] ~= nil then
+		return
+	end
+
+	savedAlpha[region] = ReadAlpha(region) or 1
+end
+
+---@param region Region
+local function FadeRegion(region)
+	RememberAlpha(region)
+	region:SetAlpha(0)
+end
+
+---@param frame Frame
+---@return boolean
+local function IgnoresParentAlpha(frame)
+	if not frame.IsIgnoringParentAlpha then
+		return false
+	end
+
+	local ok, ignoring = pcall(frame.IsIgnoringParentAlpha, frame)
+
+	return ok and ignoring == true
+end
+
+---@param frame Frame
+local function FadeFrameAndRegions(frame)
+	FadeRegion(frame)
+
+	local regions = { frame:GetRegions() }
+
+	for index = 1, #regions do
+		FadeRegion(regions[index])
+	end
+end
+
+---The quest panel is the tracker's NineSlice. Edit mode sets that alpha on its
+---own, and the slice does not follow the tracker's alpha, so fading the tracker
+---hides the quest text and leaves the panel on screen.
+---@param tracker Frame
+local function FadeBackground(tracker)
+	local background = tracker.NineSlice
+
+	if background then
+		FadeFrameAndRegions(background)
+	end
+
+	EachFrame(tracker, function(frame)
+		if frame ~= tracker and frame ~= background and IgnoresParentAlpha(frame) then
+			FadeFrameAndRegions(frame)
+		end
+	end)
+end
+
 ---@param tracker Frame
 local function ApplyHiddenAlpha(tracker)
-	if tracker:GetAlpha() ~= 0 then
-		tracker:SetAlpha(0)
+	FadeRegion(tracker)
+	FadeBackground(tracker)
+end
+
+local function RestoreAlphas()
+	local tracker = ObjectiveTrackerFrame
+
+	for region, alpha in pairs(savedAlpha) do
+		if region ~= tracker then
+			region:SetAlpha(alpha)
+		end
 	end
+
+	if tracker then
+		tracker:SetAlpha(savedAlpha[tracker] or 1)
+	end
+
+	wipe(savedAlpha)
 end
 
 ---Blizzard fades the tracker from its own layout. Apply alpha on the next frame so
@@ -84,6 +185,15 @@ local function QueueAlphaReapply()
 	end)
 end
 
+---@param region Region
+local function WatchAlpha(region)
+	hooksecurefunc(region, "SetAlpha", function(_, alpha)
+		if hidden and AlphaVisible(alpha) then
+			QueueAlphaReapply()
+		end
+	end)
+end
+
 local function EnsureHook()
 	if hooked or not ObjectiveTrackerFrame then
 		return
@@ -91,11 +201,11 @@ local function EnsureHook()
 
 	hooked = true
 
-	hooksecurefunc(ObjectiveTrackerFrame, "SetAlpha", function(_, alpha)
-		if hidden and alpha > 0 then
-			QueueAlphaReapply()
-		end
-	end)
+	WatchAlpha(ObjectiveTrackerFrame)
+
+	if ObjectiveTrackerFrame.NineSlice then
+		WatchAlpha(ObjectiveTrackerFrame.NineSlice)
+	end
 end
 
 ---@param value boolean
@@ -121,14 +231,6 @@ function Tracker.SetHidden(value)
 
 	EnsureHook()
 
-	if value then
-		local alpha = tracker:GetAlpha()
-
-		if alpha > 0 then
-			restoreAlpha = alpha
-		end
-	end
-
 	hidden = value
 
 	if hidden then
@@ -146,7 +248,7 @@ function Tracker.SetHidden(value)
 		return
 	end
 
-	tracker:SetAlpha(restoreAlpha)
+	RestoreAlphas()
 	EachFrame(tracker, RestoreFrameMouse)
 	wipe(savedMouse)
 end
