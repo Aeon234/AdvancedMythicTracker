@@ -100,7 +100,7 @@ cd "World of Warcraft/_retail_/Interface/AddOns"
 git clone https://github.com/Co2Noss/AdvancedMythicTracker.git
 ```
 
-WoWAce and external libraries declared in `.pkgmeta` are resolved by the BigWigsMods addon packager. They are not regular package dependencies installed through a Lua package manager.
+The libraries under `Libs/` are part of the addon. You do not install LibStub, CallbackHandler, AceComm, or the other libraries separately.
 
 ## Repository structure
 
@@ -115,7 +115,7 @@ Options/       Addon options, widgets, pages, profiles, and bindings
 Data/          Realm, season, and teleport data
 Locales/       Localization
 Media/         Fonts, frame textures, icons, and masks
-Libs/          External WoW libraries embedded through embeds.xml
+Libs/          Bundled libraries (LibStub, CallbackHandler, AceComm, and the rest)
 .github/       Automatic packaging and release workflow
 ```
 
@@ -151,17 +151,17 @@ The database includes:
 
 ## Dependencies
 
-External libraries are managed through `.pkgmeta` and `Libs/embeds.xml`, including:
+These libraries are included under `Libs/` and loaded by `Libs/embeds.xml`. They do not need to be installed on their own:
 
-- AceComm
-- LibDataBroker
-- LibDBIcon
-- LibDeflate
-- LibKeystone
-- LibSharedMedia
-- LibSpecialization
 - LibStub
 - CallbackHandler
+- LibSharedMedia
+- LibDeflate
+- AceComm and ChatThrottleLib
+- LibKeystone
+- LibSpecialization
+- LibDataBroker
+- LibDBIcon
 
 ## Releases
 
