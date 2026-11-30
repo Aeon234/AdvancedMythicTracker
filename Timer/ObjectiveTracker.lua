@@ -4,22 +4,14 @@ local AMT = select(2, ...)
 local Tracker = {}
 AMT.ObjectiveTracker = Tracker
 
+-- The client always filters this roleset, so the tag hides the frame without running Blizzard's tracker code
+-- under our taint, while Blizzard keeps showing and hiding it underneath.
+local BLOCKED_ROLESET = "alwaysBlocked"
+
+---@type boolean
 local hidden = false
-local hooked = false
-
-local function EnsureHook()
-	if hooked or not ObjectiveTrackerFrame then
-		return
-	end
-
-	hooked = true
-
-	hooksecurefunc(ObjectiveTrackerFrame, "Show", function()
-		if hidden then
-			ObjectiveTrackerFrame:Hide()
-		end
-	end)
-end
+---@type boolean
+local applied = false
 
 ---@return { Toggle: fun(self: table, show: boolean?) }?
 local function GetKalielsTracker()
@@ -28,36 +20,44 @@ local function GetKalielsTracker()
 	return api and api.Toggle and api or nil
 end
 
----@param value boolean
-function Tracker.SetHidden(value)
-	if hidden == value then
+local function Apply()
+	if applied == hidden then
 		return
 	end
 
 	local kaliels = GetKalielsTracker()
 
 	if kaliels then
-		hidden = value
-		kaliels:Toggle(not value)
-
-		return
+		kaliels:Toggle(not hidden)
+	elseif ObjectiveTrackerFrame then
+		if hidden then
+			ObjectiveTrackerFrame:AddRoleset(BLOCKED_ROLESET)
+		else
+			ObjectiveTrackerFrame:RemoveRoleset(BLOCKED_ROLESET)
+		end
 	end
 
-	if not ObjectiveTrackerFrame then
-		return
-	end
+	applied = hidden
+end
 
-	EnsureHook()
+-- Roleset changes are protected, and the tracker turns protected when an action bar is snapped to it.
+local deferral = CreateFrame("Frame")
+deferral:SetScript("OnEvent", function(self, event)
+	self:UnregisterEvent(event)
+	Apply()
+end)
 
+---@param value boolean
+function Tracker.SetHidden(value)
 	hidden = value
 
-	if hidden then
-		ObjectiveTrackerFrame:Hide()
+	if InCombatLockdown() then
+		deferral:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 		return
 	end
 
-	ObjectiveTrackerFrame:Update()
+	Apply()
 end
 
 ---@return boolean
