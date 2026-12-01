@@ -1,12 +1,14 @@
 # Advanced Mythic Tracker
 
+[![Version](https://img.shields.io/github/v/release/Aeon234/AdvancedMythicTracker?style=for-the-badge&label=Version&color=538AED)](https://github.com/Aeon234/AdvancedMythicTracker/releases/latest)
+[![Downloads](https://img.shields.io/curseforge/dt/1037826?style=for-the-badge&label=Downloads&logo=curseforge&logoColor=white&color=F16436)](https://www.curseforge.com/projects/1037826)
+
+[![CurseForge](https://img.shields.io/badge/CurseForge-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/projects/1037826)
+[![GitHub Release](https://img.shields.io/badge/GitHub%20Release-121013?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aeon234/AdvancedMythicTracker/releases)
+
 Advanced Mythic Tracker is a Mythic+ addon for retail World of Warcraft. It adds a Tracker tab to the
 Group Finder with your keystone, rating, season dungeons, weekly runs, Great Vault and your party's keys,
 and replaces Blizzard's Mythic+ tracker with its own timer while you're in a key.
-
-[CurseForge](https://www.curseforge.com/projects/1037826) ·
-[Releases](https://github.com/Aeon234/AdvancedMythicTracker/releases) ·
-[Issues](https://github.com/Aeon234/AdvancedMythicTracker/issues)
 
 ## Features
 
