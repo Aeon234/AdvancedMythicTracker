@@ -39,6 +39,8 @@ function Options.GetChrome()
 	frame:SetTitle(AMT.title)
 	frame:Hide()
 
+	table.insert(UISpecialFrames, frame:GetName())
+
 	frame:SetMovable(true)
 	frame:EnableMouse(true)
 	frame:SetClampedToScreen(true)
