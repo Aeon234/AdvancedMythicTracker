@@ -13,11 +13,11 @@ local hidden = false
 ---@type boolean
 local applied = false
 
----@return { Toggle: fun(self: table, show: boolean?) }?
+---@return { SetShown: fun(show: boolean) }?
 local function GetKalielsTracker()
 	local api = _G.KalielsTracker
 
-	return api and api.Toggle and api or nil
+	return api and api.SetShown and api or nil
 end
 
 local function Apply()
@@ -28,7 +28,7 @@ local function Apply()
 	local kaliels = GetKalielsTracker()
 
 	if kaliels then
-		kaliels:Toggle(not hidden)
+		kaliels.SetShown(not hidden)
 	elseif ObjectiveTrackerFrame then
 		if hidden then
 			ObjectiveTrackerFrame:AddRoleset(BLOCKED_ROLESET)
