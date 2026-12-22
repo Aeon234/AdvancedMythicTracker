@@ -1,5 +1,12 @@
 # Advanced Mythic Tracker
 
+## 3.1.1
+
+Fixes:
+
+- The timer hides Kaliel's Tracker during a key again. A recent Kaliel's Tracker update changed how other
+  addons hide it, and the timer still used the old way, so both showed at once.
+
 ## 3.1.0
 
 - Updated for patch 12.1.5.
