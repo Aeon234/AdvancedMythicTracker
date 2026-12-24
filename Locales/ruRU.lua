@@ -7,7 +7,7 @@ end
 local L = AMT.L
 
 L["%s - Modified"] = "%s — изменено"
-L["<Right Click for Raider.IO Link>"] = "ПКМ — ссылка Raider.IO>"
+L["<Right Click for Raider.IO Link>"] = "<ПКМ — ссылка Raider.IO>"
 L["Abandoned"] = "Покинутый"
 L["Above"] = "Сверху"
 L["Account-wide addon behaviour. These settings are shared by every profile."] = "Настройки уровня учётной записи — общие для всех профилей."
