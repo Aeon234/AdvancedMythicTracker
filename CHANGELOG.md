@@ -1,5 +1,9 @@
 # Advanced Mythic Tracker
 
+## 3.1.2
+
+- Updated the Russian translation, with shorter and clearer text. Thanks to Hollicsh.
+
 ## 3.1.1
 
 Fixes:
