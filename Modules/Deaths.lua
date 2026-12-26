@@ -55,6 +55,8 @@ end
 function module:OnChallengeStart()
 	AMT.Deaths.SnapshotParty()
 
+	-- The group can still change between zoning in and the key going in.
+	AMT.Events.RegisterChallenge("CHALLENGE_MODE_START", self, AMT.Deaths.SnapshotParty)
 	AMT.Events.RegisterChallenge("CHALLENGE_MODE_DEATH_COUNT_UPDATED", self, UpdateDeaths)
 	AMT.Events.RegisterChallenge("UNIT_DIED", self, OnUnitDied)
 
