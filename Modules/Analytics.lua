@@ -1,14 +1,6 @@
 local AMT = select(2, ...)
 local L = AMT.L
 
----@class AMTRunRecord
----@field mapID integer
----@field level integer
----@field completed boolean
----@field durationSec integer
----@field runScore number
----@field thisWeek boolean
-
 ---@class AMTRecordedMember
 ---@field classFile string
 ---@field specIcon number? nil until an inspect has seen the member
@@ -26,17 +18,11 @@ local L = AMT.L
 ---@field party AMTRecordedMember[] tanks, healers, then damage
 
 ---@class AMTHistoryEntry
----@field runs AMTRunRecord[]
----@field abandoned table<integer, table<integer, integer>> mapID > level > count
 ---@field recorded AMTRecordedRun[] since the last weekly reset
 
 ---@class AMTAnalyticsModule : AMTModule
 local module = AMT.Modules.New("Analytics")
 
--- Following MPlusTimer's 10s delay; Reloe says an
--- immediate read returns nil or inaccurate data.
-local LOGIN_DELAY = 10
-local COMPLETION_DELAY = 2
 local MILLISECONDS_PER_SECOND = 1000
 local SECONDS_PER_WEEK = 7 * SECONDS_PER_DAY
 local UNIT_ORDER = { player = 1, party1 = 2, party2 = 3, party3 = 4, party4 = 5 }
@@ -125,7 +111,7 @@ local function EnsureEntry(seasonID, guid)
 	local entry = bucket[guid]
 
 	if not entry then
-		entry = { runs = {}, abandoned = {}, recorded = {} }
+		entry = { recorded = {} }
 		bucket[guid] = entry
 	end
 
@@ -134,90 +120,6 @@ local function EnsureEntry(seasonID, guid)
 	end
 
 	return entry
-end
-
----@return table<integer, true>?
-local function SeasonMapSet()
-	local maps = C_ChallengeMode.GetMapTable()
-
-	if not maps or #maps == 0 then
-		return nil
-	end
-
-	---@type table<integer, true>
-	local set = {}
-
-	for _, mapID in ipairs(maps) do
-		set[mapID] = true
-	end
-
-	return set
-end
-
-function module:RefreshHistory()
-	local guid = PlayerGUID()
-
-	if not guid or PlayerIsTimerunning() then
-		return
-	end
-
-	---@type MythicPlusRunInfo[]
-	local runs = C_MythicPlus.GetRunHistory(true, true)
-	local currentSeason = C_MythicPlus.GetCurrentSeason()
-	local allowed = SeasonMapSet()
-
-	for _, bucket in pairs(AMT.DB.records.history) do
-		if bucket[guid] then
-			bucket[guid].runs = {}
-		end
-	end
-
-	for _, run in ipairs(runs) do
-		local keep = not allowed or run.season ~= currentSeason or allowed[run.mapChallengeModeID]
-
-		if keep then
-			local entry = EnsureEntry(run.season, guid)
-
-			entry.runs[#entry.runs + 1] = {
-				mapID = run.mapChallengeModeID,
-				level = run.level,
-				completed = run.completed,
-				durationSec = run.durationSec,
-				runScore = run.runScore,
-				thisWeek = run.thisWeek,
-			}
-		end
-	end
-end
-
----@param event string
----@param votePassed boolean
-function module:OnAbandonVote(event, votePassed)
-	local state = AMT.State.current
-
-	if not AMT.DB.settings.recordAbandons or PlayerIsTimerunning() then
-		return
-	end
-
-	if not votePassed or not state.inChallenge or state.challengeCompleted then
-		return
-	end
-
-	local guid = PlayerGUID()
-
-	if not guid or not state.seasonID or not state.mapID or state.level <= 0 then
-		return
-	end
-
-	local entry = EnsureEntry(state.seasonID, guid)
-	local byLevel = entry.abandoned[state.mapID]
-
-	if not byLevel then
-		byLevel = {}
-		entry.abandoned[state.mapID] = byLevel
-	end
-
-	byLevel[state.level] = (byLevel[state.level] or 0) + 1
 end
 
 ---@return integer epoch seconds of the most recent weekly reset

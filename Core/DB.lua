@@ -17,7 +17,6 @@ local SCHEMA_VERSION = 1
 ---@field defaultProfile string
 ---@field timerEnabled boolean
 ---@field updateInterval number
----@field recordAbandons boolean
 ---@field minimapIcon table
 ---@field addonCompartment boolean
 ---@field qol table
@@ -37,7 +36,6 @@ local defaults = {
 		addonCompartment = true,
 		timerEnabled = true,
 		updateInterval = 0.1,
-		recordAbandons = true,
 		qol = { autoSlotKeystone = true, autoGossip = true },
 	},
 	records = {
