@@ -13,6 +13,9 @@ local function StartChallenge()
 	-- The tick repaints the clock only when its second changes, so a new key asks for its first paint here.
 	AMT.State.MarkAllDirty()
 
+	-- The season is unknown until the server has answered this once in the session.
+	C_MythicPlus.RequestMapInfo()
+
 	AMT.Challenge.Load()
 	AMT.Frames.SetShown(AMT.Challenge.HasActiveKey())
 
@@ -99,8 +102,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
 	elseif event == "CHALLENGE_MODE_MAPS_UPDATE" then
 		local state = AMT.State.current
 
-		if state.inChallenge and state.timeLimit == 0 then
+		-- Best times are read and saved by season, so a key loaded before the answer is loaded again.
+		if state.inChallenge and (state.timeLimit == 0 or not state.seasonID) then
 			AMT.Challenge.Load()
+			AMT.State.MarkAllDirty()
 		end
 	elseif event == "CHALLENGE_MODE_COMPLETED" then
 		if not AMT.State.current.inChallenge then
@@ -115,7 +120,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
 			end
 		end
 	else
-		C_MythicPlus.RequestMapInfo()
 		CheckForChallenge()
 
 		-- Zoning in before the keystone goes in starts the challenge with no key to load, and the key's arrival
