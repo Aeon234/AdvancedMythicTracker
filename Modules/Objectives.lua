@@ -238,7 +238,8 @@ function module:Render()
 
 	for index, objective in ipairs(objectives) do
 		local row = self:AcquireRow(index)
-		local done = objective.completedAtMS ~= nil
+		local completedAtMS = objective.completedAtMS
+		local done = completedAtMS ~= nil
 
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", self.element, "TOPLEFT", 0, -y)
@@ -251,8 +252,8 @@ function module:Render()
 		row.name:SetText(objective.name or objective.description)
 		row.name:SetColor(done and profile.completedColor or profile.pendingColor)
 
-		if done and profile.showTime then
-			row.time:SetText(AMT.Util.FormatTime(objective.completedAtMS / 1000))
+		if completedAtMS and profile.showTime then
+			row.time:SetText(AMT.Util.FormatTime(completedAtMS / 1000))
 			row.time:Show()
 		else
 			row.time:Hide()

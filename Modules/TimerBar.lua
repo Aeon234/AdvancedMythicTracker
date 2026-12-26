@@ -249,8 +249,8 @@ end
 function module:Render()
 	local state = AMT.State.current
 	local profile = AMT.Profiles.active.timer
-	local completed = state.challengeCompleted and state.completionMS
-	local seconds = completed and (state.completionMS / 1000) or state.elapsed
+	local completionMS = state.challengeCompleted and state.completionMS
+	local seconds = completionMS and (completionMS / 1000) or state.elapsed
 
 	if self:IsSegmented() then
 		self.segmented:SetValues(seconds, state.timeLimit)
