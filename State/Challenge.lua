@@ -116,6 +116,11 @@ function Challenge.UpdateElapsed()
 
 	local elapsed = select(2, GetWorldElapsedTime(1)) or 0
 
+	-- The clock shows whole seconds, so a tick inside the same second has nothing to redraw.
+	if elapsed == state.elapsed then
+		return
+	end
+
 	state.elapsed = elapsed
 	state.timerStarted = elapsed > 0
 

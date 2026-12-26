@@ -10,6 +10,9 @@ local function StartChallenge()
 	AMT.State.Reset()
 	AMT.State.current.inChallenge = true
 
+	-- The tick repaints the clock only when its second changes, so a new key asks for its first paint here.
+	AMT.State.MarkAllDirty()
+
 	AMT.Challenge.Load()
 	AMT.Frames.SetShown(AMT.Challenge.HasActiveKey())
 
