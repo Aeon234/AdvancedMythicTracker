@@ -22,7 +22,10 @@ local function StartChallenge()
 		end
 	end
 
-	AMT.Render.StartTicker()
+	-- Tracking is event-driven; the ticker only feeds the HUD.
+	if AMT.Frames.IsTimerEnabled() then
+		AMT.Render.StartTicker()
+	end
 end
 
 local function EndChallenge()

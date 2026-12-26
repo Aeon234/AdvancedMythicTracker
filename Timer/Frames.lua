@@ -99,6 +99,11 @@ function Frames.SetTimerEnabled(enabled)
 	if not enabled then
 		AMT.Demo.Exit()
 		Frames.SetUnlocked(false)
+		AMT.Render.StopTicker()
+	elseif AMT.State.current.inChallenge then
+		-- Nothing was drawn while the timer was off, so the HUD starts from a full repaint.
+		AMT.State.MarkAllDirty()
+		AMT.Render.StartTicker()
 	end
 
 	Frames.SetShown(Frames.shouldShow == true)
