@@ -5,7 +5,8 @@ local State = AMT.State
 local EQUAL_TOLERANCE_MS = 500
 
 ---@class AMTBossSplit
----@field name string?
+---@field name string? the criteria text, which is what a split is matched by
+---@field bossName string? the journal's name, shown in place of the criteria text
 ---@field timeMS integer
 
 ---@class AMTSplitRecord
@@ -85,7 +86,7 @@ function Splits.BossDiffMS(index)
 	end
 
 	local recorded = best.name
-	local current = objective.name or objective.description
+	local current = objective.description
 
 	if recorded and current and recorded ~= current then
 		return nil
@@ -155,7 +156,8 @@ function Splits.BuildRecord()
 	for index, objective in ipairs(state.objectives) do
 		if objective.completedAtMS then
 			bosses[index] = {
-				name = objective.name or objective.description,
+				name = objective.description,
+				bossName = objective.name,
 				timeMS = objective.completedAtMS,
 			}
 		end

@@ -3,8 +3,8 @@ local AMT = select(2, ...)
 local Util = AMT.Util
 
 ---@class AMTObjective
----@field name string?
----@field description string
+---@field name string? the boss's own name, once the journal has it
+---@field description string the criteria text, the boss's name with a localized "defeated"
 ---@field completedAtMS integer?
 ---@field dungeonEncounterID integer?
 

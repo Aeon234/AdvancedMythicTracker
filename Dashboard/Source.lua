@@ -763,7 +763,7 @@ local function BuildSplits(record)
 		local reference = best and best.bosses[index]
 
 		splits[index] = {
-			name = boss.name or UNKNOWN,
+			name = boss.bossName or boss.name or UNKNOWN,
 			timeMS = boss.timeMS,
 			diffMS = reference and boss.timeMS - reference.timeMS or nil,
 		}
